@@ -9,7 +9,8 @@ For this reason the demo workspace also does not come with the Highcharts and Sy
 - The [Demo](Demo) folder contains a sample workspace which includes a WebApp sample demoing how the control can be used.
 - The [Library](Library) folder contrains the actual library that should be attached to your workspace.
 - The [Library\AppHtml\Charts](Library\AppHtml\Charts) folder contains the original full Javascript sources.
-- For more information read the [documentation](Help\ChartLibraryDocumentation.pdf)
+- For more information read the [documentation](Library/Help/ChartsDocumentation.md)
+- See what changed in each version in the [changelog](Library/CHANGELOG.md)
 
 ## Usage
 To use the control in your workspace perform the following actions:

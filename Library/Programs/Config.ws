@@ -1,12 +1,12 @@
 [Workspace]
 Home=..\
-AppSrcPath=.\AppSrc
-AppHTMLPath=.\AppHtml
-BitmapPath=.\Bitmaps
-IdeSrcPath=.\IdeSrc
-DataPath=.\Data
-DDSrcPath=.\DDSrc
-HelpPath=.\Help
-ProgramPath=.\Programs
-FileList=.\Data\Filelist.cfg
-Description=Uniform wrapper for chart libraries
+AppSrcPath=AppSrc
+AppHTMLPath=AppHtml
+BitmapPath=.
+IdeSrcPath=IdeSrc
+DataPath=.
+DDSrcPath=.
+HelpPath=Help
+ProgramPath=Programs
+FileList=DummyFilelist.cfg
+Description=DataFlex chart library to intergrate charts into your web applications
