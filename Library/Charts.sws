@@ -12,6 +12,9 @@
             }
         ],
         "icon": "Icon.png",
+        "includeFiles": [
+            "CHANGELOG.md"
+        ],
         "install": [
             "AppHtml/Charts/ChartControl.js",
             "AppHtml/Charts/ChartBase/ChartBase.js",
