@@ -1,4 +1,4 @@
-let registeredRenderers = [];
+const registeredRenderers = new Map();
 
 df.ChartControl = class ChartControl extends df.WebBaseControl {
     constructor(sName, oPrnt) {
@@ -11,16 +11,23 @@ df.ChartControl = class ChartControl extends df.WebBaseControl {
         this.prop(df.tString, "psChartBackgroundColor", "");
         this.prop(df.tString, "psYAxisLabel", "");
         this.prop(df.tString, "psXAxisLabels", "");
+        this.prop(df.tInt, "piXAxisLabelMinRotation", 0);
+        this.prop(df.tInt, "piXAxisLabelMaxRotation", 50);
+        this.prop(df.tBool, "pbShowXAxis", true);
+        this.prop(df.tBool, "pbShowYAxis", true);
         this.prop(df.tString, "psChartingLibrary", "");
         this.prop(df.tString, "psLegendAlignment", "right");
         this.prop(df.tBool, "pbLegendEnabled", true);
         this.prop(df.tBool, "pbZoomable", true);
+        this.prop(df.tInt, "peHoverBehavior", 0);
+        this.prop(df.tInt, "peTooltipLocation", 0);
 
         //  Events
         this.event("OnClick", df.cCallModeWait);
 
         this.chartData = null;
         this.chartInBuffer = false;
+        this._aXAxisLabels = [];
         this._eChart = null;
         this.chartController = undefined;
         this.isSvg = false;
@@ -62,7 +69,6 @@ df.ChartControl = class ChartControl extends df.WebBaseControl {
 
     //Function that handles creating a chart
     createChart() {
-        let exists = false;
         //Assign the action data to chartdata, only if action data exists
         if (this._tActionData) this.chartData = this._tActionData;
 
@@ -72,32 +78,29 @@ df.ChartControl = class ChartControl extends df.WebBaseControl {
             return;
         }
 
-        //Double check to make sure the psXAxisLabel is an array
-        if (!(this.psXAxisLabels instanceof Array)) this.set_psXAxisLabels(this.psXAxisLabels);
-
         //If there are no registered renderers throw an error
-        if (registeredRenderers.length === 0) throw new df.Error(999, 'No charting libraries found, check your index.html if you included all files properly!');
+        if (registeredRenderers.size === 0) throw new df.Error(999, 'No charting libraries found, check your index.html if you included all files properly!');
 
-        //Loop through each of the registered renderers and check if the name equals that of psChartingLibrary
-        registeredRenderers.forEach(renderer => {
-            if (renderer.name.includes(this.psChartingLibrary)) {
-                exists = true;
-                
-                this.set_isSvg(renderer.isSvg);
-                this.chartController = new renderer(this);
+        //Find the registered renderer matching psChartingLibrary
+        const registration = registeredRenderers.get(this.psChartingLibrary);
+        if (registration) {
+            const { renderer, isSvg } = registration;
+            if (this.chartController instanceof renderer) {
+                this.chartController.syncFromControl(this);
+                this.chartController.drawChart();
                 return;
             }
-        });
 
-        //If the charting library cannot be found in the list throw an error
-        if (!exists) {
-            
+            if (this.chartController) this.chartController.clearPreviousChart();
+            this.set_isSvg(isSvg);
+            this.chartController = new renderer(this);
+        } else {
+            //If the charting library cannot be found in the list throw an error
             if (this.chartController) {
                 throw new df.Error(999, 'The chart library you are trying to use does not exist, consult the documentation to see the available charting libraries!');
             } else {
                 console.warn("Charting library was not found during initalization");
             }
-            
         }
 
     }
@@ -113,78 +116,43 @@ df.ChartControl = class ChartControl extends df.WebBaseControl {
 
     //Function to add a single datapoint to a existing data series
     addNewDataPoint(datasetName, xAxisLabel) {
-        let datasetIndex = null;
-        let data = this._tActionData;
-
-        this.chartData.forEach(dataseries => {
-            // Check if the dataset name exists in chartdata
-            if (dataseries.sLabel === datasetName) {
-                datasetIndex = this.chartData.indexOf(dataseries);
-            }
-        });
-
-        //If the dataset exists add the datapoint, otherwise throw an error
-        if (datasetIndex !== null) {
-            this.psXAxisLabels.push(xAxisLabel);
-            this.chartData[datasetIndex].dataPoints.push(data);
-
-            this.chartController.addNewDataPoint(datasetIndex, data);
-        } else {
+        const datasetIndex = this.chartData.findIndex(({ sLabel }) => sLabel === datasetName);
+        if (datasetIndex === -1) {
             throw new df.Error(999, "Dataset with specified name does not exist");
         }
+
+        const data = this._tActionData;
+        this._aXAxisLabels.push(xAxisLabel);
+        this.chartData[datasetIndex].dataPoints.push(data);
+        this.chartController.addNewDataPoint(datasetIndex, data);
     }
 
     //Change a single datapoint inside of a series
     changeDataPoint(datasetName, valueIndex, newValue) {
-        newValue = parseFloat(newValue);
-        let exists = false;
-        let datasetIndex = null;
-
-        this.chartData.forEach(element => {
-            //Check if dataset that was passed exists
-            if (element.sLabel === datasetName) {
-                //Get the index of the found element
-                datasetIndex = this.chartData.indexOf(element);
-                //If the dataset is found, check if the old value exists
-                if (valueIndex > this.chartData[datasetIndex].length) {
-                    throw new df.Error(999, "Index out of bounds!");
-                } else {
-                    exists = true;
-                }
-            }
-        });
-
-        //If it exists change it, if it doesnt exist throw an error
-        if (exists) {
-            //Change the value in the chartdata monitored by the control itself
-            this.chartData[datasetIndex].dataPoints[valueIndex].y = newValue;
-            //Tell the chartdata inside of the chart to change too
-            this.chartController.changeDataPoint(datasetIndex, valueIndex, newValue);
-        } else {
+        const datasetIndex = this.chartData.findIndex(({ sLabel }) => sLabel === datasetName);
+        if (datasetIndex === -1) {
             throw new df.Error(999, "The dataset specified does not exist");
         }
+
+        const dataPoints = this.chartData[datasetIndex].dataPoints;
+        if (valueIndex < 0 || valueIndex >= dataPoints.length) {
+            throw new df.Error(999, "Index out of bounds!");
+        }
+
+        const value = parseFloat(newValue);
+        dataPoints[valueIndex].y = value;
+        this.chartController.changeDataPoint(datasetIndex, valueIndex, value);
     }
 
     //Remove a dataset from the chart based on name
     removeDataset(datasetName) {
-        let datasetIndex = null;
-
-        //Look for the dataset inside of chartdata and if its found remove it
-        this.chartData.forEach(element => {
-
-            if (element.sLabel === datasetName) {
-
-                datasetIndex = this.chartData.indexOf(element);
-            }
-        })
-
-        //If the dataset is found delete it, otherwise throw an error
-        if (datasetIndex !== null) {
-            this.chartData.splice(datasetIndex, 1);
-            this.chartController.removeDataset(datasetIndex);
-        } else {
+        const datasetIndex = this.chartData.findIndex(({ sLabel }) => sLabel === datasetName);
+        if (datasetIndex === -1) {
             throw new df.Error(999, "The dataset specified does not exist");
         }
+
+        this.chartData.splice(datasetIndex, 1);
+        this.chartController.removeDataset(datasetIndex);
     }
 
     //Send the OnClick data to the client
@@ -201,17 +169,9 @@ df.ChartControl = class ChartControl extends df.WebBaseControl {
     }
 
     //Variable setter
-    set_psTitle(sVal) {
-        this.psTitle = sVal;
-    }
-
-    //Variable setter
-    set_psSubtitle(sVal) {
-        this.psSubtitle = sVal;
-    }
-
-    //Variable setter
     set_isSvg(bVal) {
+        if (this.isSvg === bVal) return;
+
         this.isSvg = bVal;
 
         //If the chart element already exists, replace it with a canvas/div if necesary
@@ -235,66 +195,18 @@ df.ChartControl = class ChartControl extends df.WebBaseControl {
     }
 
     //Variable setter
-    set_psChartType(sVal) {
-        this.psChartType = sVal;
-    }
-    
-    //Variable setter
     set_psXAxisLabels(sVal) {
-        this.psXAxisLabels = sVal.split(', ');
+        this._aXAxisLabels = sVal.split(', ');
     }
 
-    //Variable setter
-    set_psYAxisLabel(sVal) {
-        this.psYAxisLabel = sVal;
-    }
-
-    //Variable setter
-    set_psLegendAlignment(sVal) {
-        this.psLegendAlignment = sVal;
-    }
-
-    //Variable setter
-    set_pbLegendEnabled(bVal) {
-        this.pbLegendEnabled = bVal;
-    }
-
-    //VariableSetter
-    set_psChartBackgroundColor(sVal) {
-        this.psChartBackgroundColor = sVal;
-    }
-
-    //Variable setter
-    set_pbZoomable(bVal) {
-        this.pbZoomable = bVal;
-    }
-
-    registerRenderer(renderer, svgBased) {
-        renderer.isSvg = svgBased;
-        registeredRenderers.push(renderer);
+    registerRenderer(name, renderer, isSvg) {
+        registeredRenderers.set(name, { renderer, isSvg });
     }
 
     //Call a full refresh of the chart in order to update stuff such as the title.
     updateChart() {
 
-        if (!(this.psXAxisLabels instanceof Array)) this.set_psXAxisLabels(this.psXAxisLabels);
-
-        //Send a copy of the array. Because arrays are passed by reference this would mess with the chartData stored in the control itself
-        Object.assign(this.chartController, {
-            chartLocation: this._eChart,
-            title: this.psTitle,
-            backgroundColor: this.psChartBackgroundColor,
-            chartData: [...this.chartData],
-            subtitle: this.psSubtitle,
-            chartType: this.psChartType,
-            library: this.psChartingLibrary,
-            xAxisLabels: this.psXAxisLabels,
-            yAxisLabel: this.psYAxisLabel,
-            legendAlignment: this.psLegendAlignment,
-            legendEnabled: this.pbLegendEnabled,
-            zoomable: this.pbZoomable
-        })
-
+        this.chartController.syncFromControl(this);
         this.chartController.drawChart();
     }
 }
