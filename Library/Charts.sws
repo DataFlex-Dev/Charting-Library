@@ -1,4 +1,7 @@
 {
+    "dependencies": [
+        "DataFlex-dev/Web UI#>=1.0.0"
+    ],
     "df": 26.0,
     "name": "Charts",
     "description": "DataFlex chart library to intergrate charts into your web applications",

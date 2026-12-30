@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the error "No charting libraries found" after upgrading from 1.0.0 to 1.0.1, caused by the browser combining the new renderer with a cached, older ChartBase.js. The renderers now import ChartBase.js with the library version in the URL.
 - Fixed charts staying in memory after their cChart control was removed, for example when a dashboard rebuilds its widgets.
 - Added the documentation to the package, as Help/ChartsDocumentation.md.
+- Added the Web UI package as a dependency, so its scripts are included before the chart scripts in Index.html.
 
 ## [1.0.1] - 2026-08-17
 - Added the piXAxisLabelMinRotation and piXAxisLabelMaxRotation properties to cChart to configure the rotation of the x-axis labels.
