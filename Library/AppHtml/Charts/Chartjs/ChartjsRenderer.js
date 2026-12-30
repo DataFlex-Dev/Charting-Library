@@ -1,4 +1,4 @@
-import { ChartBase, HoverBehavior, TooltipLocation } from "../ChartBase/ChartBase.js?v=1.1.0";
+import { ChartBase, HoverBehavior, TooltipLocation } from "../ChartBase/ChartBase.js?v=1.0.2";
 const availableChartTypes = ['line', 'bar', 'doughnut', 'pie', 'scatter', 'bubble', 'polarArea', 'radar'];
 
 class ChartjsChart extends ChartBase {

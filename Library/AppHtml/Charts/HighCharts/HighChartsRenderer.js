@@ -1,4 +1,4 @@
-import { ChartBase, HoverBehavior, TooltipLocation } from "../ChartBase/ChartBase.js?v=1.1.0";
+import { ChartBase, HoverBehavior, TooltipLocation } from "../ChartBase/ChartBase.js?v=1.0.2";
 const availableChartTypes = ['line', 'bar', 'column', 'area', 'pie', 'doughnut', 'areaspline', 'scatter', 'spline'];
 
 class HighChartsChart extends ChartBase {

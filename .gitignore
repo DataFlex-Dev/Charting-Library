@@ -20,3 +20,6 @@ Demo/Data/
 Demo/AppHTML/WebUI/
 Demo/AppHTML/Custom/WebToast.*
 Library/Charts-*.zip
+
+# Paid third-party files, never commit these (*.min.js is ignored above)
+Demo/AppHTML/Charts/Syncfusion/*.css

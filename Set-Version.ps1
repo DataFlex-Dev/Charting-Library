@@ -1,5 +1,5 @@
 # Sets the library version. Run before packing or pushing a release:
-#   powershell -ExecutionPolicy Bypass -File Set-Version.ps1 1.1.0
+#   powershell -ExecutionPolicy Bypass -File Set-Version.ps1 1.0.2
 #
 # Updates Library/Charts.sws and the ?v= on the ChartBase.js import in every renderer.
 # Without a new ?v=, browsers can combine a new renderer with a cached, older ChartBase.js.
