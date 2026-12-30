@@ -13,7 +13,8 @@
         ],
         "icon": "Icon.png",
         "includeFiles": [
-            "CHANGELOG.md"
+            "CHANGELOG.md",
+            "Help/ChartsDocumentation.md"
         ],
         "install": [
             "AppHtml/Charts/ChartControl.js",

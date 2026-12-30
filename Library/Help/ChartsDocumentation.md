@@ -55,6 +55,8 @@ The license in the repository root covers our DataFlex wrapper and renderer code
 
 ## Installation
 
+In DataFlex 26.0 and higher, you can install this library through the package manager as `DataFlex-dev/Charts`. To install it by hand, follow the steps below.
+
 ### 1. Attach the library
 
 Attach the `Library` workspace to the DataFlex workspace where you want to use the control.
