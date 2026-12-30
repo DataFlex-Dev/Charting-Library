@@ -67,6 +67,15 @@ df.ChartControl = class ChartControl extends df.WebBaseControl {
 
     }
 
+    //Charting libraries keep their charts alive until they are explicitly destroyed
+    destroy() {
+        if (this.chartController) this.chartController.clearPreviousChart();
+        this.chartController = undefined;
+        this._eChart = null;
+
+        super.destroy();
+    }
+
     //Function that handles creating a chart
     createChart() {
         //Assign the action data to chartdata, only if action data exists

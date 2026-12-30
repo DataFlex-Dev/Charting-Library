@@ -56,6 +56,7 @@ export class ChartBase {
 
         //Destroy the chart so that we do not keep references to the old chart
         this.currentChart.destroy();
+        this.currentChart = null;
     }
 
     //Allows for new series to be added to the chart
