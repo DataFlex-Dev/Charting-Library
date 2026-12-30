@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+- Fixed the error "No charting libraries found" after upgrading from 1.0.0 to 1.0.1, caused by the browser combining the new renderer with a cached, older ChartBase.js. The renderers now import ChartBase.js with the library version in the URL.
+
 ## [1.0.1] - 2026-08-17
 - Added the piXAxisLabelMinRotation and piXAxisLabelMaxRotation properties to cChart to configure the rotation of the x-axis labels.
 - Added the pbShowXAxis and pbShowYAxis properties to cChart to hide the x-axis or y-axis.

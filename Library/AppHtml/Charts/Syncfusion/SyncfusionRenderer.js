@@ -1,4 +1,4 @@
-import { ChartBase, HoverBehavior, TooltipLocation } from "../ChartBase/ChartBase.js";
+import { ChartBase, HoverBehavior, TooltipLocation } from "../ChartBase/ChartBase.js?v=1.1.0";
 const availableChartTypes = ['line', 'bar', 'pie', 'doughnut', 'column', 'radar', 'stepline', 'stackingline', 'stackingline100', 'spline',
     'area', 'stackingarea', 'stackingarea100', 'stackingsteparea', 'steparea', 'splinearea', 'stackingcolumn', 'stackingcolumn100', 'stackingbar',
     'stackingbar100', 'scatter', 'bubble', 'polar', 'pareto'];
